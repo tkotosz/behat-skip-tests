@@ -43,7 +43,7 @@ class FeatureTesterDecorator implements SpecificationTester
      *
      * @return Setup
      */
-    public function setUp(Environment $env, $spec, $skip)
+    public function setUp(Environment $env, $spec, $skip): Setup
     {
         return $this->featureTester->setUp($env, $spec, $skip);
     }
@@ -57,7 +57,7 @@ class FeatureTesterDecorator implements SpecificationTester
      *
      * @return TestResult
      */
-    public function test(Environment $env, $spec, $skip)
+    public function test(Environment $env, $spec, $skip): TestResult
     {
         if ($spec instanceof FeatureNode && $this->shouldSkipFeature($spec)) {
             $skip = true;
@@ -76,7 +76,7 @@ class FeatureTesterDecorator implements SpecificationTester
      *
      * @return Teardown
      */
-    public function tearDown(Environment $env, $spec, $skip, TestResult $result)
+    public function tearDown(Environment $env, $spec, $skip, TestResult $result): Teardown
     {
         return $this->featureTester->tearDown($env, $spec, $skip, $result);
     }
@@ -86,10 +86,8 @@ class FeatureTesterDecorator implements SpecificationTester
      *
      * @return bool
      */
-    private function shouldSkipFeature(FeatureNode $feature)
+    private function shouldSkipFeature(FeatureNode $feature): bool
     {
-        $matchingSkipTags = array_intersect($feature->getTags(), $this->config->getSkipTags());
-        
-        return $this->config->shouldSkipFeatures() && !empty($matchingSkipTags);
+        return $this->config->shouldSkipFeatures() && $this->config->hasSkipTag($feature->getTags());
     }
 }
