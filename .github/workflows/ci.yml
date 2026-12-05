@@ -52,3 +52,22 @@ jobs:
 
       - name: Run the tests
         run: bin/behat --no-interaction --format=progress
+
+  static-analysis:
+    name: PHPStan
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.5'
+          coverage: none
+          tools: composer:v2
+
+      - name: Install dependencies
+        run: composer update --no-interaction --no-progress
+
+      - name: Run PHPStan
+        run: bin/phpstan --no-progress

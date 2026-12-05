@@ -12,8 +12,14 @@ use Behat\Testwork\Tester\Setup\Teardown;
 use Behat\Testwork\Tester\SpecificationTester;
 use Bex\Behat\SkipTestsExtension\ServiceContainer\Config;
 
+/**
+ * @implements SpecificationTester<FeatureNode>
+ */
 class FeatureTesterDecorator implements SpecificationTester
 {
+    /**
+     * @param SpecificationTester<FeatureNode> $featureTester
+     */
     public function __construct(
         private readonly SpecificationTester $featureTester,
         private readonly Config $config,
@@ -27,7 +33,7 @@ class FeatureTesterDecorator implements SpecificationTester
 
     public function test(Environment $env, mixed $spec, bool $skip): TestResult
     {
-        if ($spec instanceof FeatureNode && $this->shouldSkipFeature($spec)) {
+        if ($this->shouldSkipFeature($spec)) {
             $skip = true;
         }
 

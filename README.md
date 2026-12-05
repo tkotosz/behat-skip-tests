@@ -98,3 +98,9 @@ Choose another PHP version with `PHP_VERSION`, for example the oldest supported 
 PHP_VERSION=8.2 docker compose run --rm php composer update --prefer-lowest
 PHP_VERSION=8.2 docker compose run --rm php bin/behat
 ```
+
+Check the code with PHPStan on its strictest level:
+
+```bash
+docker compose run --rm php bin/phpstan
+```

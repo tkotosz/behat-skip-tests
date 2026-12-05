@@ -81,10 +81,10 @@ class FeatureContext implements Context
     #[Then('it should pass with :message')]
     public function itShouldPassWith(string $message): void
     {
-        if ($this->behatProcess->getExitCode() !== 0) {
+        if ($this->getBehatProcess()->getExitCode() !== 0) {
             throw new RuntimeException(sprintf(
                 "Behat was expected to pass, but it failed with exit code %d.\nOutput:\n%s",
-                $this->behatProcess->getExitCode(),
+                $this->getBehatProcess()->getExitCode(),
                 $this->getOutput()
             ));
         }
@@ -95,7 +95,7 @@ class FeatureContext implements Context
     #[Then('it should fail with :message')]
     public function itShouldFailWith(string $message): void
     {
-        if ($this->behatProcess->getExitCode() === 0) {
+        if ($this->getBehatProcess()->getExitCode() === 0) {
             throw new RuntimeException(sprintf(
                 "Behat was expected to fail, but it passed.\nOutput:\n%s",
                 $this->getOutput()
@@ -132,6 +132,15 @@ class FeatureContext implements Context
 
     private function getOutput(): string
     {
-        return $this->behatProcess->getOutput() . $this->behatProcess->getErrorOutput();
+        return $this->getBehatProcess()->getOutput() . $this->getBehatProcess()->getErrorOutput();
+    }
+
+    private function getBehatProcess(): Process
+    {
+        if ($this->behatProcess === null) {
+            throw new LogicException('Behat has not run yet: run it with a "When I run Behat" step first.');
+        }
+
+        return $this->behatProcess;
     }
 }
