@@ -39,11 +39,11 @@ class ScenarioTesterDecorator implements ScenarioTester
      * @param Environment $env
      * @param FeatureNode $feature
      * @param Scenario    $scenario
-     * @param Boolean     $skip
+     * @param bool        $skip
      *
      * @return Setup
      */
-    public function setUp(Environment $env, FeatureNode $feature, Scenario $scenario, $skip)
+    public function setUp(Environment $env, FeatureNode $feature, Scenario $scenario, bool $skip): Setup
     {
         return $this->scenarioTester->setUp($env, $feature, $scenario, $skip);
     }
@@ -54,11 +54,11 @@ class ScenarioTesterDecorator implements ScenarioTester
      * @param Environment $env
      * @param FeatureNode $feature
      * @param Scenario    $scenario
-     * @param Boolean     $skip
+     * @param bool        $skip
      *
      * @return TestResult
      */
-    public function test(Environment $env, FeatureNode $feature, Scenario $scenario, $skip)
+    public function test(Environment $env, FeatureNode $feature, Scenario $scenario, bool $skip): TestResult
     {
         if ($this->shouldSkipScenario($scenario)) {
             $skip = true;
@@ -73,12 +73,12 @@ class ScenarioTesterDecorator implements ScenarioTester
      * @param Environment $env
      * @param FeatureNode $feature
      * @param Scenario    $scenario
-     * @param Boolean     $skip
+     * @param bool        $skip
      * @param TestResult  $result
      *
      * @return Teardown
      */
-    public function tearDown(Environment $env, FeatureNode $feature, Scenario $scenario, $skip, TestResult $result)
+    public function tearDown(Environment $env, FeatureNode $feature, Scenario $scenario, bool $skip, TestResult $result): Teardown
     {
         return $this->scenarioTester->tearDown($env, $feature, $scenario, $skip, $result);
     }
@@ -88,10 +88,8 @@ class ScenarioTesterDecorator implements ScenarioTester
      *
      * @return bool
      */
-    private function shouldSkipScenario(Scenario $scenario)
+    private function shouldSkipScenario(Scenario $scenario): bool
     {
-        $matchingSkipTags = array_intersect($scenario->getTags(), $this->config->getSkipTags());
-        
-        return $this->config->shouldSkipScenarios() && !empty($matchingSkipTags);
+        return $this->config->shouldSkipScenarios() && $this->config->hasSkipTag($scenario->getTags());
     }
 }

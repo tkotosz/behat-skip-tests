@@ -50,10 +50,29 @@ class Config
     }
 
     /**
+     * Tells whether the given tags of a feature or scenario include a skip tag
+     *
+     * Tags are compared without their "@" prefix: Behat returns tags with it in its default Gherkin mode,
+     * and without it in the legacy mode
+     *
+     * @param string[] $tags
+     */
+    public function hasSkipTag(array $tags): bool
+    {
+        $matchingSkipTags = array_intersect($this->withoutPrefix($tags), $this->withoutPrefix($this->skipTags));
+
+        return !empty($matchingSkipTags);
+    }
+
+    /**
+     * @param string[] $tags
+     *
      * @return string[]
      */
-    public function getSkipTags()
+    private function withoutPrefix(array $tags): array
     {
-        return $this->skipTags;
+        return array_map(function ($tag) {
+            return ltrim($tag, '@');
+        }, $tags);
     }
 }
