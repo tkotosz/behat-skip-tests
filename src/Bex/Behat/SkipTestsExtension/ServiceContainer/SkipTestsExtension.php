@@ -87,13 +87,17 @@ class SkipTestsExtension implements Extension
 
     /**
      * Accepts the skip tags as a single tag or a list, and falls back to the defaults when empty
+     *
+     * Tags are strings, like Behat's own tag filter: a number such as 123 means the tag @123. Values that are not
+     * scalars are left for the configuration tree to reject
      */
     private function getSkipTagsInitializer(): Closure
     {
         return function (mixed $value): array {
             $value = empty($value) ? ['pending', 'skip'] : $value;
+            $tags = is_array($value) ? $value : [$value];
 
-            return is_array($value) ? $value : [$value];
+            return array_map(fn (mixed $tag): mixed => is_scalar($tag) ? (string) $tag : $tag, $tags);
         };
     }
 }
