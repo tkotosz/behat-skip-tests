@@ -61,7 +61,7 @@ new Extension(SkipTestsExtension::class, [
 Usage
 -----
 
-Add a skip tag to any feature, scenario, scenario outline or examples table to skip all steps within it.
+Add a skip tag to any feature, rule, scenario, scenario outline or examples table to skip all steps within it.
 By default you can use the `@pending` or `@skip` tags, but you can configure your own skip tags as well (see the
 configuration above).
 

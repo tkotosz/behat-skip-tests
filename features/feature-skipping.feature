@@ -96,3 +96,48 @@ Feature: Skip features
       """
     When I run Behat with "--no-snippets" parameter
     Then it should fail with "1 scenario (1 failed)"
+
+  Scenario: Skip pending feature when scenario skipping is turned off
+    Given I have the configuration:
+      """
+      <?php
+      use Behat\Config\Config;
+      use Behat\Config\Extension;
+      use Behat\Config\Profile;
+      use Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension;
+      return (new Config())->withProfile(
+          (new Profile('default'))->withExtension(new Extension(SkipTestsExtension::class, [
+              'skip_scenarios' => false,
+          ]))
+      );
+      """
+    When I run Behat with "--no-snippets" parameter
+    Then it should pass with "1 scenario (1 undefined)"
+
+  Scenario: Skipped feature without undefined steps is reported as skipped
+    Given I have the configuration:
+      """
+      <?php
+      use Behat\Config\Config;
+      use Behat\Config\Extension;
+      use Behat\Config\Profile;
+      use Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension;
+      return (new Config())->withProfile(
+          (new Profile('default'))->withExtension(new Extension(SkipTestsExtension::class))
+      );
+      """
+    And I have the feature:
+      """
+      @skip
+      Feature: First feature
+
+      Scenario: First scenario
+        Given I have a passing step
+
+      Scenario: Second scenario
+        Given I have a passing step
+        When I have a failing step
+      """
+    When I run Behat with "--no-snippets" parameter
+    Then it should pass with "2 scenarios (2 skipped)"
+    And I should see the message "3 steps (3 skipped)"
