@@ -62,6 +62,8 @@ class SkipTestsExtension implements Extension
 
     public function load(ContainerBuilder $container, array $config): void
     {
+        // Behat has already validated the configuration against the tree in configure(), which gives it this shape
+        /** @var array{skip_scenarios: bool, skip_features: bool, skip_tags: string[]} $config */
         $container->set(self::CONFIG_ID, new Config($config));
 
         // Behat's own service ids of its scenario, scenario outline example and feature testers

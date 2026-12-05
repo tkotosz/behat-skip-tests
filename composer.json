@@ -18,6 +18,7 @@
         "behat/behat": "^4.0"
     },
     "require-dev": {
+        "phpstan/phpstan": "^2.4",
         "symfony/filesystem": "^5.4 || ^6.4 || ^7.0 || ^8.0",
         "symfony/process": "^5.4 || ^6.4 || ^7.0 || ^8.0"
     },
