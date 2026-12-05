@@ -59,7 +59,7 @@ Feature: Skip scenarios
       );
       """
     When I run Behat with "--no-snippets" parameter
-    Then I should see the message "2 scenarios (1 passed, 1 undefined)"
+    Then it should pass with "2 scenarios (1 passed, 1 undefined)"
 
   Scenario: Skipped scenario without undefined steps is reported as skipped
     Given I have the configuration:
@@ -86,7 +86,7 @@ Feature: Skip scenarios
         When I have a failing step
       """
     When I run Behat with "--no-snippets" parameter
-    Then I should see the message "2 scenarios (1 passed, 1 skipped)"
+    Then it should pass with "2 scenarios (1 passed, 1 skipped)"
     And I should see the message "3 steps (1 passed, 2 skipped)"
 
   Scenario: Skip pending scenario in the legacy Gherkin mode
@@ -106,7 +106,7 @@ Feature: Skip scenarios
       );
       """
     When I run Behat with "--no-snippets" parameter
-    Then I should see the message "2 scenarios (1 passed, 1 undefined)"
+    Then it should pass with "2 scenarios (1 passed, 1 undefined)"
 
   Scenario: Not skipping pending scenario
     Given I have the configuration:
@@ -123,7 +123,7 @@ Feature: Skip scenarios
       );
       """
     When I run Behat with "--no-snippets" parameter
-    Then I should see the message "2 scenarios (1 passed, 1 failed)"
+    Then it should fail with "2 scenarios (1 passed, 1 failed)"
 
   Scenario: Skipping scenario based on custom skip-tags
     Given I have the configuration:
@@ -166,7 +166,7 @@ Feature: Skip scenarios
         Then I have another passing step
       """
     When I run Behat with "--no-snippets" parameter
-    Then I should see the message "4 scenarios (2 passed, 2 undefined)"
+    Then it should pass with "4 scenarios (2 passed, 2 undefined)"
 
   Scenario: Background skipped for skipped scenario
     Given I have the configuration:
@@ -194,7 +194,7 @@ Feature: Skip scenarios
         Then I have a totally new undefined step
       """
     When I run Behat with "--no-snippets" parameter
-    Then I should see the message "1 scenario (1 undefined)"
+    Then it should pass with "1 scenario (1 undefined)"
 
   Scenario: Skip pending examples (scenario outline)
     Given I have the configuration:
@@ -223,7 +223,7 @@ Feature: Skip scenarios
           | passing | failing | skipped |
       """
     When I run Behat with "--no-snippets" parameter
-    Then I should see the message "1 scenario (1 undefined)"
+    Then it should pass with "1 scenario (1 undefined)"
 
   Scenario: Skip only the examples table with a skip tag
     Given I have the configuration:
@@ -254,4 +254,4 @@ Feature: Skip scenarios
           | failing |
       """
     When I run Behat with "--no-snippets" parameter
-    Then I should see the message "2 scenarios (1 passed, 1 skipped)"
+    Then it should pass with "2 scenarios (1 passed, 1 skipped)"

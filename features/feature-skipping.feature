@@ -54,7 +54,7 @@ Feature: Skip features
       );
       """
     When I run Behat with "--no-snippets" parameter
-    Then I should see the message "1 scenario (1 undefined)"
+    Then it should pass with "1 scenario (1 undefined)"
 
   Scenario: Not skipping feature non-pending features
     Given I have the configuration:
@@ -78,7 +78,7 @@ Feature: Skip features
         Then I have a totally new undefined step
       """
     When I run Behat with "--no-snippets" parameter
-    Then I should see the message "1 scenario (1 failed)"
+    Then it should fail with "1 scenario (1 failed)"
 
   Scenario: Not skipping pending features
     Given I have the configuration:
@@ -95,4 +95,4 @@ Feature: Skip features
       );
       """
     When I run Behat with "--no-snippets" parameter
-    Then I should see the message "1 scenario (1 failed)"
+    Then it should fail with "1 scenario (1 failed)"
