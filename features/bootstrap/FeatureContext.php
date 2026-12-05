@@ -79,10 +79,37 @@ class FeatureContext implements Context
         $this->runBehat(explode(' ', $parameters));
     }
 
+    #[Then('it should pass with :message')]
+    public function itShouldPassWith($message)
+    {
+        if ($this->behatProcess->getExitCode() !== 0) {
+            throw new RuntimeException(sprintf(
+                "Behat was expected to pass, but it failed with exit code %d.\nOutput:\n%s",
+                $this->behatProcess->getExitCode(),
+                $this->getOutput()
+            ));
+        }
+
+        $this->iShouldSeeTheMessage($message);
+    }
+
+    #[Then('it should fail with :message')]
+    public function itShouldFailWith($message)
+    {
+        if ($this->behatProcess->getExitCode() === 0) {
+            throw new RuntimeException(sprintf(
+                "Behat was expected to fail, but it passed.\nOutput:\n%s",
+                $this->getOutput()
+            ));
+        }
+
+        $this->iShouldSeeTheMessage($message);
+    }
+
     #[Then('I should see the message :message')]
     public function iShouldSeeTheMessage($message)
     {
-        $output = $this->behatProcess->getOutput() . $this->behatProcess->getErrorOutput();
+        $output = $this->getOutput();
 
         if (mb_strpos($output, $message) === false) {
             throw new RuntimeException(sprintf(
@@ -102,5 +129,13 @@ class FeatureContext implements Context
 
         $this->behatProcess = new Process(array_merge([PHP_BINARY, $behat], $parameters), $this->workingDirectory);
         $this->behatProcess->run();
+    }
+
+    /**
+     * @return string
+     */
+    private function getOutput()
+    {
+        return $this->behatProcess->getOutput() . $this->behatProcess->getErrorOutput();
     }
 }
