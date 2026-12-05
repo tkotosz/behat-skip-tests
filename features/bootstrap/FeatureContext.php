@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 use Behat\Behat\Context\Context;
 use Behat\Gherkin\Node\PyStringNode;
 use Behat\Hook\AfterScenario;
@@ -18,14 +20,11 @@ use Symfony\Component\Process\Process;
  */
 class FeatureContext implements Context
 {
-    /** @var Filesystem */
-    private $filesystem;
+    private readonly Filesystem $filesystem;
 
-    /** @var string */
-    private $workingDirectory;
+    private string $workingDirectory;
 
-    /** @var Process|null */
-    private $behatProcess;
+    private ?Process $behatProcess = null;
 
     public function __construct()
     {
@@ -33,7 +32,7 @@ class FeatureContext implements Context
     }
 
     #[BeforeScenario]
-    public function createWorkingDirectory()
+    public function createWorkingDirectory(): void
     {
         $this->workingDirectory = sys_get_temp_dir() . '/behat-skip-tests-test-' . bin2hex(random_bytes(6));
         $this->filesystem->mkdir($this->workingDirectory . '/features/bootstrap');
@@ -41,25 +40,25 @@ class FeatureContext implements Context
     }
 
     #[AfterScenario]
-    public function removeWorkingDirectory()
+    public function removeWorkingDirectory(): void
     {
         $this->filesystem->remove($this->workingDirectory);
     }
 
     #[Given('I have the configuration:')]
-    public function iHaveTheConfiguration(PyStringNode $config)
+    public function iHaveTheConfiguration(PyStringNode $config): void
     {
         $this->filesystem->dumpFile($this->workingDirectory . '/behat.php', $config->getRaw());
     }
 
     #[Given('I have the feature:')]
-    public function iHaveTheFeature(PyStringNode $content)
+    public function iHaveTheFeature(PyStringNode $content): void
     {
         $this->filesystem->dumpFile($this->workingDirectory . '/features/feature.feature', $content->getRaw());
     }
 
     #[Given('I have the context:')]
-    public function iHaveTheContext(PyStringNode $definition)
+    public function iHaveTheContext(PyStringNode $definition): void
     {
         $this->filesystem->dumpFile(
             $this->workingDirectory . '/features/bootstrap/FeatureContext.php',
@@ -68,19 +67,19 @@ class FeatureContext implements Context
     }
 
     #[When('I run Behat')]
-    public function iRunBehat()
+    public function iRunBehat(): void
     {
         $this->runBehat([]);
     }
 
     #[When('I run Behat with :parameters parameter')]
-    public function iRunBehatWithParameter($parameters)
+    public function iRunBehatWithParameter(string $parameters): void
     {
         $this->runBehat(explode(' ', $parameters));
     }
 
     #[Then('it should pass with :message')]
-    public function itShouldPassWith($message)
+    public function itShouldPassWith(string $message): void
     {
         if ($this->behatProcess->getExitCode() !== 0) {
             throw new RuntimeException(sprintf(
@@ -94,7 +93,7 @@ class FeatureContext implements Context
     }
 
     #[Then('it should fail with :message')]
-    public function itShouldFailWith($message)
+    public function itShouldFailWith(string $message): void
     {
         if ($this->behatProcess->getExitCode() === 0) {
             throw new RuntimeException(sprintf(
@@ -107,7 +106,7 @@ class FeatureContext implements Context
     }
 
     #[Then('I should see the message :message')]
-    public function iShouldSeeTheMessage($message)
+    public function iShouldSeeTheMessage(string $message): void
     {
         $output = $this->getOutput();
 
@@ -123,7 +122,7 @@ class FeatureContext implements Context
     /**
      * @param string[] $parameters
      */
-    private function runBehat(array $parameters)
+    private function runBehat(array $parameters): void
     {
         $behat = dirname(__DIR__, 2) . '/bin/behat';
 
@@ -131,10 +130,7 @@ class FeatureContext implements Context
         $this->behatProcess->run();
     }
 
-    /**
-     * @return string
-     */
-    private function getOutput()
+    private function getOutput(): string
     {
         return $this->behatProcess->getOutput() . $this->behatProcess->getErrorOutput();
     }
