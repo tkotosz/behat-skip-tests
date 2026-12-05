@@ -1,5 +1,7 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Bex\Behat\SkipTestsExtension\Decorator;
 
 use Behat\Gherkin\Node\FeatureNode;
@@ -12,49 +14,17 @@ use Bex\Behat\SkipTestsExtension\ServiceContainer\Config;
 
 class FeatureTesterDecorator implements SpecificationTester
 {
-    /**
-     * @var SpecificationTester
-     */
-    private $featureTester;
-    
-    /**
-     * @var Config
-     */
-    private $config;
-    
-    /**
-     * @param SpecificationTester $featureTester
-     * @param Config              $config
-     */
-    public function __construct(SpecificationTester $featureTester, Config $config)
-    {
-        $this->featureTester = $featureTester;
-        $this->config = $config;
+    public function __construct(
+        private readonly SpecificationTester $featureTester,
+        private readonly Config $config,
+    ) {
     }
 
-    /**
-     * Sets up specification for a test.
-     *
-     * @param Environment $env
-     * @param mixed       $spec
-     * @param bool        $skip
-     *
-     * @return Setup
-     */
     public function setUp(Environment $env, mixed $spec, bool $skip): Setup
     {
         return $this->featureTester->setUp($env, $spec, $skip);
     }
 
-    /**
-     * Tests provided specification.
-     *
-     * @param Environment $env
-     * @param mixed       $spec
-     * @param bool        $skip
-     *
-     * @return TestResult
-     */
     public function test(Environment $env, mixed $spec, bool $skip): TestResult
     {
         if ($spec instanceof FeatureNode && $this->shouldSkipFeature($spec)) {
@@ -64,26 +34,11 @@ class FeatureTesterDecorator implements SpecificationTester
         return $this->featureTester->test($env, $spec, $skip);
     }
 
-    /**
-     * Tears down specification after a test.
-     *
-     * @param Environment $env
-     * @param mixed       $spec
-     * @param bool        $skip
-     * @param TestResult  $result
-     *
-     * @return Teardown
-     */
     public function tearDown(Environment $env, mixed $spec, bool $skip, TestResult $result): Teardown
     {
         return $this->featureTester->tearDown($env, $spec, $skip, $result);
     }
 
-    /**
-     * @param FeatureNode $feature
-     *
-     * @return bool
-     */
     private function shouldSkipFeature(FeatureNode $feature): bool
     {
         return $this->config->shouldSkipFeatures() && $this->config->hasSkipTag($feature->getTags());

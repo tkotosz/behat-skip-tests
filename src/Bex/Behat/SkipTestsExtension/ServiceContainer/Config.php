@@ -1,50 +1,40 @@
 <?php
 
+declare(strict_types=1);
+
 namespace Bex\Behat\SkipTestsExtension\ServiceContainer;
 
 class Config
 {
-    const CONFIG_PARAM_SKIP_SCENARIOS = 'skip_scenarios';
-    const CONFIG_PARAM_SKIP_FEATURES = 'skip_features';
-    const CONFIG_PARAM_SKIP_TAGS = 'skip_tags';
+    public const CONFIG_PARAM_SKIP_SCENARIOS = 'skip_scenarios';
+    public const CONFIG_PARAM_SKIP_FEATURES = 'skip_features';
+    public const CONFIG_PARAM_SKIP_TAGS = 'skip_tags';
 
-    /**
-     * @var bool
-     */
-    private $skipScenarios;
+    private readonly bool $skipScenarios;
 
-    /**
-     * @var bool
-     */
-    private $skipFeatures;
+    private readonly bool $skipFeatures;
 
     /**
      * @var string[]
      */
-    private $skipTags = [];
+    private readonly array $skipTags;
 
     /**
-     * @param array $config
+     * @param array{skip_scenarios: bool, skip_features: bool, skip_tags: string[]} $config
      */
-    public function __construct($config)
+    public function __construct(array $config)
     {
         $this->skipScenarios = $config[self::CONFIG_PARAM_SKIP_SCENARIOS];
         $this->skipFeatures = $config[self::CONFIG_PARAM_SKIP_FEATURES];
         $this->skipTags = $config[self::CONFIG_PARAM_SKIP_TAGS];
     }
 
-    /**
-     * @return bool
-     */
-    public function shouldSkipScenarios()
+    public function shouldSkipScenarios(): bool
     {
         return $this->skipScenarios;
     }
 
-    /**
-     * @return bool
-     */
-    public function shouldSkipFeatures()
+    public function shouldSkipFeatures(): bool
     {
         return $this->skipFeatures;
     }
@@ -71,8 +61,6 @@ class Config
      */
     private function withoutPrefix(array $tags): array
     {
-        return array_map(function ($tag) {
-            return ltrim($tag, '@');
-        }, $tags);
+        return array_map(fn (string $tag): string => ltrim($tag, '@'), $tags);
     }
 }
