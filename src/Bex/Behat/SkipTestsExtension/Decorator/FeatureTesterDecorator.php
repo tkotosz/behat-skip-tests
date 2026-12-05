@@ -4,9 +4,7 @@ namespace Bex\Behat\SkipTestsExtension\Decorator;
 
 use Behat\Gherkin\Node\FeatureNode;
 use Behat\Testwork\Environment\Environment;
-use Behat\Testwork\Tester\Result\IntegerTestResult;
 use Behat\Testwork\Tester\Result\TestResult;
-use Behat\Testwork\Tester\Result\TestResults;
 use Behat\Testwork\Tester\Setup\Setup;
 use Behat\Testwork\Tester\Setup\Teardown;
 use Behat\Testwork\Tester\SpecificationTester;
@@ -39,11 +37,11 @@ class FeatureTesterDecorator implements SpecificationTester
      *
      * @param Environment $env
      * @param mixed       $spec
-     * @param Boolean     $skip
+     * @param bool        $skip
      *
      * @return Setup
      */
-    public function setUp(Environment $env, $spec, $skip): Setup
+    public function setUp(Environment $env, mixed $spec, bool $skip): Setup
     {
         return $this->featureTester->setUp($env, $spec, $skip);
     }
@@ -53,11 +51,11 @@ class FeatureTesterDecorator implements SpecificationTester
      *
      * @param Environment $env
      * @param mixed       $spec
-     * @param Boolean     $skip
+     * @param bool        $skip
      *
      * @return TestResult
      */
-    public function test(Environment $env, $spec, $skip): TestResult
+    public function test(Environment $env, mixed $spec, bool $skip): TestResult
     {
         if ($spec instanceof FeatureNode && $this->shouldSkipFeature($spec)) {
             $skip = true;
@@ -71,12 +69,12 @@ class FeatureTesterDecorator implements SpecificationTester
      *
      * @param Environment $env
      * @param mixed       $spec
-     * @param Boolean     $skip
+     * @param bool        $skip
      * @param TestResult  $result
      *
      * @return Teardown
      */
-    public function tearDown(Environment $env, $spec, $skip, TestResult $result): Teardown
+    public function tearDown(Environment $env, mixed $spec, bool $skip, TestResult $result): Teardown
     {
         return $this->featureTester->tearDown($env, $spec, $skip, $result);
     }

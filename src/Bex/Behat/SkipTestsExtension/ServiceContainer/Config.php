@@ -52,7 +52,8 @@ class Config
     /**
      * Tells whether the given tags of a feature or scenario include a skip tag
      *
-     * Tags are compared without their "@" prefix: Behat 4 returns tags with it, Behat 3 without it
+     * Tags are compared without their "@" prefix: Behat returns tags with it in its default Gherkin mode,
+     * and without it in the legacy mode
      *
      * @param string[] $tags
      */

@@ -89,6 +89,25 @@ Feature: Skip scenarios
     Then I should see the message "2 scenarios (1 passed, 1 skipped)"
     And I should see the message "3 steps (1 passed, 2 skipped)"
 
+  Scenario: Skip pending scenario in the legacy Gherkin mode
+    Given I have the configuration:
+      """
+      <?php
+      use Behat\Config\Config;
+      use Behat\Config\Extension;
+      use Behat\Config\GherkinOptions;
+      use Behat\Config\Profile;
+      use Behat\Gherkin\GherkinCompatibilityMode;
+      use Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension;
+      return (new Config())->withProfile(
+          (new Profile('default'))
+              ->withGherkinOptions((new GherkinOptions())->withCompatibilityMode(GherkinCompatibilityMode::LEGACY))
+              ->withExtension(new Extension(SkipTestsExtension::class))
+      );
+      """
+    When I run Behat with "--no-snippets" parameter
+    Then I should see the message "2 scenarios (1 passed, 1 undefined)"
+
   Scenario: Not skipping pending scenario
     Given I have the configuration:
       """

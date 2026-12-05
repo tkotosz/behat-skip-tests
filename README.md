@@ -9,10 +9,10 @@ Behat-SkipTestsExtension allows you to skip tests without excluding them from th
 Requirements
 ------------
 
-- PHP 8.1 or newer
-- Behat 3.17 or newer, including Behat 4
+- PHP 8.2 or newer
+- Behat 4
 
-For older PHP or Behat versions, use version 1 of this extension.
+For Behat 3, use version 1 of this extension.
 
 Installation
 ------------
@@ -43,14 +43,6 @@ return (new Config())
     );
 ```
 
-Behat 3 also reads `behat.yml`. Behat 4 reads only `behat.php`. In `behat.yml` the same looks like this:
-
-```yml
-default:
-  extensions:
-    Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension: ~
-```
-
 The extension has these settings. All of them are optional:
 
 ```php
@@ -64,17 +56,6 @@ new Extension(SkipTestsExtension::class, [
     // The skip tags. Default: ['pending', 'skip']
     'skip_tags' => ['myawesometag'],
 ])
-```
-
-The same settings in `behat.yml`:
-
-```yml
-default:
-  extensions:
-    Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension:
-      skip_scenarios: false
-      skip_features: false
-      skip_tags: ['myawesometag']
 ```
 
 Usage
@@ -97,10 +78,9 @@ See the examples in the [scenario skipping](features/scenario-skipping.feature) 
 Upgrading from version 1
 ------------------------
 
-- Version 2 needs PHP 8.1 and Behat 3.17 or newer.
+- Version 2 needs PHP 8.2 and Behat 4.
 - Behat 4 doesn't accept the short extension name `Bex\Behat\SkipTestsExtension` anymore. Use the full class name
-  `Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension` (works with Behat 3 too), and move the
-  configuration to `behat.php`.
+  `Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension` in `behat.php` (see the configuration above).
 
 Development
 -----------
@@ -115,6 +95,6 @@ docker compose run --rm php bin/behat
 Choose another PHP version with `PHP_VERSION`, for example the oldest supported one with the oldest dependencies:
 
 ```bash
-PHP_VERSION=8.1 docker compose run --rm php composer update --prefer-lowest
-PHP_VERSION=8.1 docker compose run --rm php bin/behat
+PHP_VERSION=8.2 docker compose run --rm php composer update --prefer-lowest
+PHP_VERSION=8.2 docker compose run --rm php bin/behat
 ```
