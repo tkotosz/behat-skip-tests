@@ -255,3 +255,152 @@ Feature: Skip scenarios
       """
     When I run Behat with "--no-snippets" parameter
     Then it should pass with "2 scenarios (1 passed, 1 skipped)"
+
+  Scenario: Custom skip-tags replace the default ones
+    Given I have the configuration:
+      """
+      <?php
+      use Behat\Config\Config;
+      use Behat\Config\Extension;
+      use Behat\Config\Profile;
+      use Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension;
+      return (new Config())->withProfile(
+          (new Profile('default'))->withExtension(new Extension(SkipTestsExtension::class, [
+              'skip_tags' => ['mytag'],
+          ]))
+      );
+      """
+    And I have the feature:
+      """
+      Feature: First feature
+
+      @mytag
+      Scenario: First scenario
+        Given I have a failing step
+
+      @pending
+      Scenario: Second scenario
+        Given I have a failing step
+      """
+    When I run Behat with "--no-snippets" parameter
+    Then it should fail with "2 scenarios (1 failed, 1 skipped)"
+
+  Scenario: Skip-tags given as a single tag
+    Given I have the configuration:
+      """
+      <?php
+      use Behat\Config\Config;
+      use Behat\Config\Extension;
+      use Behat\Config\Profile;
+      use Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension;
+      return (new Config())->withProfile(
+          (new Profile('default'))->withExtension(new Extension(SkipTestsExtension::class, [
+              'skip_tags' => 'mytag',
+          ]))
+      );
+      """
+    And I have the feature:
+      """
+      Feature: First feature
+
+      Scenario: First scenario
+        Given I have a passing step
+
+      @mytag
+      Scenario: Second scenario
+        Given I have a passing step
+        When I have a failing step
+      """
+    When I run Behat with "--no-snippets" parameter
+    Then it should pass with "2 scenarios (1 passed, 1 skipped)"
+
+  Scenario: Empty skip-tags fall back to the default ones
+    Given I have the configuration:
+      """
+      <?php
+      use Behat\Config\Config;
+      use Behat\Config\Extension;
+      use Behat\Config\Profile;
+      use Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension;
+      return (new Config())->withProfile(
+          (new Profile('default'))->withExtension(new Extension(SkipTestsExtension::class, [
+              'skip_tags' => [],
+          ]))
+      );
+      """
+    And I have the feature:
+      """
+      Feature: First feature
+
+      Scenario: First scenario
+        Given I have a passing step
+
+      @pending
+      Scenario: Second scenario
+        Given I have a passing step
+        When I have a failing step
+      """
+    When I run Behat with "--no-snippets" parameter
+    Then it should pass with "2 scenarios (1 passed, 1 skipped)"
+
+  Scenario: Skip-tags given with the "@" prefix
+    Given I have the configuration:
+      """
+      <?php
+      use Behat\Config\Config;
+      use Behat\Config\Extension;
+      use Behat\Config\Profile;
+      use Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension;
+      return (new Config())->withProfile(
+          (new Profile('default'))->withExtension(new Extension(SkipTestsExtension::class, [
+              'skip_tags' => ['@mytag'],
+          ]))
+      );
+      """
+    And I have the feature:
+      """
+      Feature: First feature
+
+      Scenario: First scenario
+        Given I have a passing step
+
+      @mytag
+      Scenario: Second scenario
+        Given I have a passing step
+        When I have a failing step
+      """
+    When I run Behat with "--no-snippets" parameter
+    Then it should pass with "2 scenarios (1 passed, 1 skipped)"
+
+  Scenario: Skip all scenarios of a rule
+    Given I have the configuration:
+      """
+      <?php
+      use Behat\Config\Config;
+      use Behat\Config\Extension;
+      use Behat\Config\Profile;
+      use Bex\Behat\SkipTestsExtension\ServiceContainer\SkipTestsExtension;
+      return (new Config())->withProfile(
+          (new Profile('default'))->withExtension(new Extension(SkipTestsExtension::class))
+      );
+      """
+    And I have the feature:
+      """
+      Feature: First feature
+
+      @pending
+      Rule: First rule
+
+        Scenario: First scenario
+          Given I have a failing step
+
+        Scenario: Second scenario
+          Given I have a failing step
+
+      Rule: Second rule
+
+        Scenario: Third scenario
+          Given I have a passing step
+      """
+    When I run Behat with "--no-snippets" parameter
+    Then it should pass with "3 scenarios (1 passed, 2 skipped)"
